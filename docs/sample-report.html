@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SQL Server Health Check - 2026-12-11 21:20</title>
+<style>
+/* SQLServerHealthcheck report. Embedded in every report: the page needs no other file. */
+
+:root {
+    --ink: #1f2933;
+    --ink-soft: #52606d;
+    --ink-faint: #7b8794;
+    --paper: #f5f7fa;
+    --surface: #ffffff;
+    --line: #e4e7eb;
+    --line-strong: #cbd2d9;
+    --accent: #2b6cb0;
+    --accent-soft: #ebf4ff;
+    --nav: #102a43;
+    --nav-ink: #bcccdc;
+    --pass: #1f7a4d;
+    --pass-soft: #e3f6ec;
+    --warn: #a86400;
+    --warn-soft: #fff4dc;
+    --fail: #b42318;
+    --fail-soft: #fdecea;
+    --error: #7a1f6d;
+    --error-soft: #f8e8f5;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(16, 42, 67, 0.06), 0 4px 12px rgba(16, 42, 67, 0.06);
+    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 14px/1.5 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Navigation ---------------------------------------------------------------------------------- */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 260px;
+    overflow-y: auto;
+    padding: 20px 14px 32px;
+    background: var(--nav);
+    color: var(--nav-ink);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 18px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.brand-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4299e1, #2b6cb0);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+.nav-group {
+    margin: 18px 8px 6px;
+    color: #829ab1;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.sidebar a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+
+.nav-count {
+    margin-left: auto;
+    color: #627d98;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #627d98; }
+.dot-pass { background: #3ebd93; }
+.dot-warn { background: #f0b429; }
+.dot-fail { background: #ef4e4e; }
+.dot-error { background: #d672c4; }
+.dot-empty { background: #486581; }
+
+/* Layout --------------------------------------------------------------------------------------- */
+
+main {
+    margin-left: 260px;
+    padding: 32px 40px 48px;
+    max-width: 1500px;
+}
+
+.report-header { margin-bottom: 28px; }
+
+.eyebrow {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+h1 { margin: 0; font-size: 28px; font-weight: 650; letter-spacing: -0.3px; }
+
+.meta { margin: 6px 0 22px; color: var(--ink-soft); }
+
+/* Summary cards -------------------------------------------------------------------------------- */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.card-pass { border-top-color: var(--pass); }
+.card-warn { border-top-color: var(--warn); }
+.card-fail { border-top-color: var(--fail); }
+.card-neutral { border-top-color: var(--accent); }
+
+.card-label { color: var(--ink-soft); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.card-value { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.card-note { color: var(--ink-faint); font-size: 12px; }
+
+.scope {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.scope-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 3px 0; }
+.scope-label { min-width: 170px; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+
+.chip {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font: 12px var(--mono);
+}
+
+/* Sections ------------------------------------------------------------------------------------- */
+
+.check {
+    margin-bottom: 22px;
+    padding: 20px 22px 22px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.check-pass { border-left-color: var(--pass); }
+.check-warn { border-left-color: var(--warn); }
+.check-fail { border-left-color: var(--fail); }
+.check-error { border-left-color: var(--error); }
+.check-muted { box-shadow: none; }
+
+.check-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+h2 { margin: 0; font-size: 17px; font-weight: 620; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.badge {
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.badge-fail { border-color: transparent; background: var(--fail-soft); color: var(--fail); font-weight: 600; }
+.badge-error { border-color: transparent; background: var(--error-soft); color: var(--error); font-weight: 600; }
+
+.description { margin: -4px 0 12px; color: var(--ink-soft); }
+
+.callout {
+    margin: 0 0 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.callout strong { margin-right: 6px; font-family: var(--mono); font-size: 12px; }
+.callout-error { background: var(--error-soft); color: var(--error); }
+.callout-warning { background: var(--warn-soft); color: var(--warn); }
+
+.empty { margin: 0; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 6px; color: var(--ink-faint); text-align: center; }
+
+.not-run { margin: 0; padding-left: 18px; color: var(--ink-soft); }
+.not-run span { color: var(--ink-faint); }
+
+/* Tables --------------------------------------------------------------------------------------- */
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+thead th {
+    position: sticky;
+    top: 0;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line-strong);
+    background: #f0f4f8;
+    color: var(--ink-soft);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+tbody td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fafbfc; }
+tbody tr:hover { background: var(--accent-soft); }
+
+.pill {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pill-pass { background: var(--pass-soft); color: var(--pass); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-fail { background: var(--fail-soft); color: var(--fail); }
+
+footer { margin-top: 32px; color: var(--ink-faint); font-size: 12px; text-align: center; }
+
+/* Small screens and print ---------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .sidebar { position: static; width: auto; }
+    main { margin-left: 0; padding: 20px; }
+}
+
+@media print {
+    body { background: #fff; font-size: 11px; }
+    .sidebar { display: none; }
+    main { margin: 0; padding: 0; max-width: none; }
+    .check, .card, .scope { box-shadow: none; break-inside: avoid-page; }
+    thead th { position: static; }
+    .table-wrap { overflow: visible; }
+}
+
+</style>
+</head>
+<body>
+<nav class="sidebar">
+<div class="brand"><span class="brand-mark">HC</span><span>SQL Server Health Check</span></div>
+<p class="nav-group">Windows</p>
+<ul>
+<li><a href="#ComputersInformation"><span class="dot dot-pass"></span>Computer information<span class="nav-count">3</span></a></li>
+<li><a href="#IndexingEnabled"><span class="dot dot-pass"></span>Volume indexing<span class="nav-count">5</span></a></li>
+<li><a href="#NamingDisabled"><span class="dot dot-pass"></span>8.3 file names<span class="nav-count">3</span></a></li>
+<li><a href="#LastAccessTime"><span class="dot dot-pass"></span>Last access time<span class="nav-count">3</span></a></li>
+<li><a href="#OperatingSystem"><span class="dot dot-pass"></span>Operating system<span class="nav-count">3</span></a></li>
+<li><a href="#SQLSystemConfiguration"><span class="dot dot-pass"></span>Service account privileges<span class="nav-count">1</span></a></li>
+<li><a href="#OSDiskSpace"><span class="dot dot-pass"></span>Disk space<span class="nav-count">7</span></a></li>
+<li><a href="#SQLServerServiceState"><span class="dot dot-pass"></span>SQL Server services<span class="nav-count">6</span></a></li>
+</ul>
+<p class="nav-group">SQL Server</p>
+<ul>
+<li><a href="#SQLTraceFlag"><span class="dot dot-pass"></span>Trace flags<span class="nav-count">2</span></a></li>
+<li><a href="#SQLInstanceProperty"><span class="dot dot-pass"></span>Version and edition<span class="nav-count">2</span></a></li>
+<li><a href="#SQLInstanceBuild"><span class="dot dot-fail"></span>Build level<span class="nav-count">1</span></a></li>
+<li><a href="#SQLDatabaseEngineProperty"><span class="dot dot-pass"></span>Engine configuration<span class="nav-count">9</span></a></li>
+</ul>
+<p class="nav-group">SQL Server Agent</p>
+<ul>
+<li><a href="#SQLInstanceOperator"><span class="dot dot-pass"></span>Agent operators<span class="nav-count">1</span></a></li>
+<li><a href="#SQLAgentAlert"><span class="dot dot-empty"></span>Agent alerts<span class="nav-count">0</span></a></li>
+<li><a href="#AgentJobHistory"><span class="dot dot-empty"></span>Failed Agent jobs<span class="nav-count">0</span></a></li>
+</ul>
+<p class="nav-group">Databases</p>
+<ul>
+<li><a href="#SQLDbState"><span class="dot dot-pass"></span>Database state<span class="nav-count">9</span></a></li>
+<li><a href="#SQLDatabaseGeneralInformation"><span class="dot dot-pass"></span>Database options<span class="nav-count">13</span></a></li>
+<li><a href="#SQLDatabaseQueryStore"><span class="dot dot-pass"></span>Query Store<span class="nav-count">9</span></a></li>
+<li><a href="#DatabaseFileInformation"><span class="dot dot-pass"></span>Database files<span class="nav-count">32</span></a></li>
+<li><a href="#DatabaseBackupHistory"><span class="dot dot-pass"></span>Last backups<span class="nav-count">4</span></a></li>
+<li><a href="#TempDBConfig"><span class="dot dot-fail"></span>TempDB configuration<span class="nav-count">6</span></a></li>
+<li><a href="#LastDBCC"><span class="dot dot-pass"></span>Last DBCC CHECKDB<span class="nav-count">12</span></a></li>
+</ul>
+</nav>
+<main>
+<header class="report-header">
+<p class="eyebrow">Health check report</p>
+<h1>SQL Server Health Check</h1>
+<p class="meta">Friday 11 December 2026, 21:20 &#183; 56.0 s &#183; svc_healthcheck on SQL02</p>
+<div class="cards">
+<div class="card card-neutral"><span class="card-label">Checks run</span><span class="card-value">22</span><span class="card-note">3 not run</span></div>
+<div class="card card-neutral"><span class="card-label">Rows collected</span><span class="card-value">131</span><span class="card-note">across all sections</span></div>
+<div class="card card-fail"><span class="card-label">Values flagged</span><span class="card-value">2</span><span class="card-note">23 as expected</span></div>
+<div class="card card-pass"><span class="card-label">Checks with errors</span><span class="card-value">0</span><span class="card-note">every target answered</span></div>
+</div>
+<div class="scope">
+<div class="scope-row"><span class="scope-label">Computers</span><span class="chip">SQL01</span><span class="chip">SQL02</span><span class="chip">SQL03</span></div>
+<div class="scope-row"><span class="scope-label">SQL Server instances</span><span class="chip">SQL02</span></div>
+</div>
+</header>
+<section class="check check-pass" id="ComputersInformation">
+<div class="check-head">
+<h2>Computer information</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">3 rows</span><span class="badge">5.5 s</span></div>
+</div>
+<p class="description">Domain, processors and memory of each server.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Domain</th><th scope="col">Number Logical Processors</th><th scope="col">Number Processors</th><th scope="col">Total Physical Memory</th></tr></thead>
+<tbody>
+<tr><td>SQL01.contoso.local</td><td>contoso.local</td><td>4</td><td>1</td><td>3.98 GB</td></tr>
+<tr><td>SQL02.contoso.local</td><td>contoso.local</td><td>4</td><td>1</td><td>7.98 GB</td></tr>
+<tr><td>SQL03.contoso.local</td><td>contoso.local</td><td>4</td><td>1</td><td>7.98 GB</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="IndexingEnabled">
+<div class="check-head">
+<h2>Volume indexing</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">5 rows</span><span class="badge">0.1 s</span></div>
+</div>
+<p class="description">Windows Search indexing of each labelled volume; it should be off on SQL Server volumes.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Drive Letter</th><th scope="col">Label</th><th scope="col">Indexing Enabled</th></tr></thead>
+<tbody>
+<tr><td>SQL01</td><td>D:</td><td>SQL</td><td>False</td></tr>
+<tr><td>SQL02</td><td>D:</td><td>SQL</td><td>False</td></tr>
+<tr><td>SQL02</td><td>E:</td><td>SQLServer2022</td><td></td></tr>
+<tr><td>SQL03</td><td>T:</td><td>Databases</td><td>True</td></tr>
+<tr><td>SQL03</td><td>D:</td><td>SQL</td><td>True</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="NamingDisabled">
+<div class="check-head">
+<h2>8.3 file names</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">3 rows</span><span class="badge">0.8 s</span></div>
+</div>
+<p class="description">Creation of 8.3 short names (fsutil behavior query disable8dot3); recommended value 1 or 3.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Setting</th></tr></thead>
+<tbody>
+<tr><td>SQL01</td><td>The registry state is: 1 (8dot3 name creation is DISABLED on all volumes)</td></tr>
+<tr><td>SQL02</td><td>The registry state is: 1 (8dot3 name creation is DISABLED on all volumes)</td></tr>
+<tr><td>SQL03</td><td>The registry state is: 2 (Per volume setting - the default)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="LastAccessTime">
+<div class="check-head">
+<h2>Last access time</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">3 rows</span><span class="badge">0.7 s</span></div>
+</div>
+<p class="description">Updates of the last access time of files (fsutil behavior query disablelastaccess); recommended value 1 or 3.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Setting</th></tr></thead>
+<tbody>
+<tr><td>SQL01</td><td>DisableLastAccess = 3  (System Managed, Last Access Time Updates DISABLED)</td></tr>
+<tr><td>SQL02</td><td>DisableLastAccess = 3  (System Managed, Last Access Time Updates DISABLED)</td></tr>
+<tr><td>SQL03</td><td>DisableLastAccess = 3  (System Managed, Last Access Time Updates DISABLED)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="OperatingSystem">
+<div class="check-head">
+<h2>Operating system</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">3 rows</span><span class="badge">1.5 s</span></div>
+</div>
+<p class="description">Version and active power plan; SQL Server servers should use High performance.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Architecture</th><th scope="col">OS Version</th><th scope="col">Active Power Plan</th></tr></thead>
+<tbody>
+<tr><td>SQL01.contoso.local</td><td>64-bit</td><td>Microsoft Windows Server 2022 Datacenter</td><td><span class="pill pill-pass">High performance</span></td></tr>
+<tr><td>SQL02.contoso.local</td><td>64-bit</td><td>Microsoft Windows Server 2022 Datacenter</td><td><span class="pill pill-pass">High performance</span></td></tr>
+<tr><td>SQL03.contoso.local</td><td>64-bit</td><td>Microsoft Windows Server 2025 Standard</td><td><span class="pill pill-pass">High performance</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLSystemConfiguration">
+<div class="check-head">
+<h2>Service account privileges</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">1 row</span><span class="badge">3.0 s</span></div>
+</div>
+<p class="description">Instant file initialization and lock pages in memory for the accounts of the SQL Server engines.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">User</th><th scope="col">Instant File Initialization</th><th scope="col">Lock Pages In Memory</th></tr></thead>
+<tbody>
+<tr><td>SQL03</td><td>CONTOSO\svc_sql</td><td>False</td><td>False</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="OSDiskSpace">
+<div class="check-head">
+<h2>Disk space</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">7 rows</span><span class="badge">0.1 s</span></div>
+</div>
+<p class="description">Capacity, free space and allocation unit size of each volume.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Name</th><th scope="col">Label</th><th scope="col">Capacity</th><th scope="col">Free</th><th scope="col">Percent Free</th><th scope="col">Block Size</th><th scope="col">File System</th></tr></thead>
+<tbody>
+<tr><td>SQL01</td><td>C:\</td><td></td><td>39.15 GB</td><td>15.46 GB</td><td>39.48</td><td>4096</td><td>NTFS</td></tr>
+<tr><td>SQL01</td><td>D:\</td><td>SQL</td><td>29.98 GB</td><td>29.91 GB</td><td>99.77</td><td>65536</td><td>NTFS</td></tr>
+<tr><td>SQL02</td><td>C:\</td><td></td><td>379.88 GB</td><td>346.45 GB</td><td>91.2</td><td>4096</td><td>NTFS</td></tr>
+<tr><td>SQL02</td><td>D:\</td><td>SQL</td><td>279.98 GB</td><td>144.54 GB</td><td>51.62</td><td>65536</td><td>NTFS</td></tr>
+<tr><td>SQL03</td><td>C:\</td><td></td><td>39.03 GB</td><td>18.61 GB</td><td>47.68</td><td>4096</td><td>NTFS</td></tr>
+<tr><td>SQL03</td><td>T:\</td><td>Databases</td><td>699.98 GB</td><td>496.90 GB</td><td>70.99</td><td>65536</td><td>NTFS</td></tr>
+<tr><td>SQL03</td><td>D:\</td><td>SQL</td><td>29.98 GB</td><td>28.72 GB</td><td>95.79</td><td>65536</td><td>NTFS</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLServerServiceState">
+<div class="check-head">
+<h2>SQL Server services</h2>
+<div class="badges"><span class="badge">Windows</span><span class="badge">6 rows</span><span class="badge">1.5 s</span></div>
+</div>
+<p class="description">State, start mode and account of the SQL Server services.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Service Name</th><th scope="col">Service Type</th><th scope="col">Display Name</th><th scope="col">Start Name</th><th scope="col">State</th><th scope="col">Start Mode</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>MSSQLSERVER</td><td>Engine</td><td>SQL Server (MSSQLSERVER)</td><td>CONTOSO\svc_sql</td><td><span class="pill pill-pass">Running</span></td><td>Automatic</td></tr>
+<tr><td>SQL02</td><td>SQLBrowser</td><td>Browser</td><td>SQL Server Browser</td><td>NT AUTHORITY\LOCALSERVICE</td><td><span class="pill pill-pass">Running</span></td><td>Automatic</td></tr>
+<tr><td>SQL02</td><td>SQLSERVERAGENT</td><td>Agent</td><td>SQL Server Agent (MSSQLSERVER)</td><td>contoso\svc_sql</td><td><span class="pill pill-pass">Running</span></td><td>Automatic</td></tr>
+<tr><td>SQL03</td><td>MSSQLSERVER</td><td>Engine</td><td>SQL Server (MSSQLSERVER)</td><td>contoso\svc_sql</td><td><span class="pill pill-pass">Running</span></td><td>Automatic</td></tr>
+<tr><td>SQL03</td><td>SQLBrowser</td><td>Browser</td><td>SQL Server Browser</td><td>NT AUTHORITY\LOCALSERVICE</td><td><span class="pill pill-pass">Running</span></td><td>Automatic</td></tr>
+<tr><td>SQL03</td><td>SQLSERVERAGENT</td><td>Agent</td><td>SQL Server Agent (MSSQLSERVER)</td><td>contoso\svc_sql</td><td><span class="pill pill-pass">Running</span></td><td>Automatic</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLTraceFlag">
+<div class="check-head">
+<h2>Trace flags</h2>
+<div class="badges"><span class="badge">SQL Server</span><span class="badge">2 rows</span><span class="badge">0.8 s</span></div>
+</div>
+<p class="description">Global trace flags enabled on the instance.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Trace Flag</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>3226</td><td>1</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>9567</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLInstanceProperty">
+<div class="check-head">
+<h2>Version and edition</h2>
+<div class="badges"><span class="badge">SQL Server</span><span class="badge">2 rows</span><span class="badge">0.2 s</span></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Name</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>Edition</td><td>Developer Edition (64-bit)</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>VersionString</td><td>16.0.4245.2</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-fail" id="SQLInstanceBuild">
+<div class="check-head">
+<h2>Build level</h2>
+<div class="badges"><span class="badge">SQL Server</span><span class="badge">1 row</span><span class="badge">0.5 s</span><span class="badge badge-fail">1 flagged</span></div>
+</div>
+<p class="description">Build of the instance compared with the latest cumulative update known to dbatools.</p>
+<div class="callout callout-warning"><strong>SQL02</strong> [21:20:31][Get-DbaBuildReferenceIndex] Index is stale, last update on: 2026-06-17T00:00:00, try the -Update parameter to fetch the most up to date index</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sql Instance</th><th scope="col">Build Level</th><th scope="col">Build Target</th><th scope="col">Compliant</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>16.0.4245</td><td>16.0.4255</td><td><span class="pill pill-fail">False</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLDatabaseEngineProperty">
+<div class="check-head">
+<h2>Engine configuration</h2>
+<div class="badges"><span class="badge">SQL Server</span><span class="badge">9 rows</span><span class="badge">0.8 s</span></div>
+</div>
+<p class="description">Server options usually reviewed in a health check (sys.configurations, value in use).</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Server Name</th><th scope="col">Property Name</th><th scope="col">Property Value</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>backup checksum default</td><td>1</td></tr>
+<tr><td>SQL02</td><td>backup compression default</td><td>1</td></tr>
+<tr><td>SQL02</td><td>cost threshold for parallelism</td><td>5</td></tr>
+<tr><td>SQL02</td><td>fill factor (%)</td><td>0</td></tr>
+<tr><td>SQL02</td><td>max degree of parallelism</td><td>4</td></tr>
+<tr><td>SQL02</td><td>max server memory (MB)</td><td>4096</td></tr>
+<tr><td>SQL02</td><td>min server memory (MB)</td><td>16</td></tr>
+<tr><td>SQL02</td><td>optimize for ad hoc workloads</td><td>0</td></tr>
+<tr><td>SQL02</td><td>remote admin connections</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLInstanceOperator">
+<div class="check-head">
+<h2>Agent operators</h2>
+<div class="badges"><span class="badge">SQL Server Agent</span><span class="badge">1 row</span><span class="badge">1.2 s</span></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Name</th><th scope="col">Is Enabled</th><th scope="col">Email Address</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>dba_operator</td><td>True</td><td>dba-team@contoso.local</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-empty" id="SQLAgentAlert">
+<div class="check-head">
+<h2>Agent alerts</h2>
+<div class="badges"><span class="badge">SQL Server Agent</span><span class="badge">0 rows</span><span class="badge">0.2 s</span></div>
+</div>
+<p class="empty">No rows returned.</p>
+</section>
+<section class="check check-empty" id="AgentJobHistory">
+<div class="check-head">
+<h2>Failed Agent jobs</h2>
+<div class="badges"><span class="badge">SQL Server Agent</span><span class="badge">0 rows</span><span class="badge">25.8 s</span></div>
+</div>
+<p class="description">Latest failed run of each job in the Agent history.</p>
+<p class="empty">No rows returned.</p>
+</section>
+<section class="check check-pass" id="SQLDbState">
+<div class="check-head">
+<h2>Database state</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">9 rows</span><span class="badge">3.6 s</span></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Database Name</th><th scope="col">RW</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2010</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StorageDemo</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>PageLab</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>Tools</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DemoFrag</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Maintenance</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>LockCacheDemo</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Tools</td><td>READ_WRITE</td><td><span class="pill pill-pass">ONLINE</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLDatabaseGeneralInformation">
+<div class="check-head">
+<h2>Database options</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">13 rows</span><span class="badge">3.2 s</span></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Name</th><th scope="col">Owner</th><th scope="col">Compatibility Level</th><th scope="col">Collation</th><th scope="col">Recovery Model</th><th scope="col">Page Verify</th><th scope="col">Auto Close</th><th scope="col">Auto Shrink</th><th scope="col">Auto Create Statistics Enabled</th><th scope="col">Auto Update Statistics Enabled</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>master</td><td>sa</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>tempdb</td><td>sa</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>model</td><td>sa</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Full</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>msdb</td><td>sa</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2010</td><td>CONTOSO\dba</td><td>Version100</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StorageDemo</td><td>CONTOSO\dba</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Full</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>PageLab</td><td>CONTOSO\dba</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>sa</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>Tools</td><td>CONTOSO\dba</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Full</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DemoFrag</td><td>CONTOSO\dba</td><td>Version100</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Maintenance</td><td>CONTOSO\dba</td><td>Version160</td><td>Latin1_General_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>LockCacheDemo</td><td>CONTOSO\dba</td><td>Version160</td><td>SQL_Latin1_General_CP1_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Tools</td><td>CONTOSO\dba</td><td>Version160</td><td>Latin1_General_CI_AS</td><td>Simple</td><td>Checksum</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="SQLDatabaseQueryStore">
+<div class="check-head">
+<h2>Query Store</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">9 rows</span><span class="badge">2.5 s</span></div>
+</div>
+<p class="description">Actual state of the Query Store of the user databases.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Database</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2010</td><td>Off</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StorageDemo</td><td>ReadWrite</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>PageLab</td><td>ReadWrite</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>Off</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>Tools</td><td>ReadWrite</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DemoFrag</td><td>ReadWrite</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Maintenance</td><td>Off</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>LockCacheDemo</td><td>ReadWrite</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Tools</td><td>Off</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="DatabaseFileInformation">
+<div class="check-head">
+<h2>Database files</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">32 rows</span><span class="badge">1.8 s</span></div>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Computer Name</th><th scope="col">Sql Instance</th><th scope="col">Database</th><th scope="col">Logical Name</th><th scope="col">Physical Name</th><th scope="col">State</th><th scope="col">Max Size</th><th scope="col">Growth</th><th scope="col">Next Growth Event Size</th><th scope="col">Size</th><th scope="col">Used Space</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>SQL02</td><td>master</td><td>master</td><td>D:\Sources\MSSQL16.MSSQLSERVER\MSSQL\DATA\master.mdf</td><td>ONLINE</td><td>Unlimited</td><td>10</td><td>742.40 KB</td><td>7.25 MB</td><td>4.50 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>master</td><td>mastlog</td><td>D:\Sources\MSSQL16.MSSQLSERVER\MSSQL\DATA\mastlog.ldf</td><td>ONLINE</td><td>Unlimited</td><td>10</td><td>179.20 KB</td><td>1.75 MB</td><td>648.00 KB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>tempdb</td><td>tempdev</td><td>D:\TempDB\tempdb.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>3.89 GB</td><td>3.25 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>tempdb</td><td>templog</td><td>D:\TempDB\templog.ldf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>64.00 MB</td><td>12.75 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>tempdb</td><td>temp2</td><td>D:\TempDB\tempdb_mssql_2.ndf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.05 GB</td><td>896.00 KB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>tempdb</td><td>temp3</td><td>D:\TempDB\tempdb_mssql_3.ndf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.11 GB</td><td>832.00 KB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>tempdb</td><td>temp4</td><td>D:\TempDB\tempdb_mssql_4.ndf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.11 GB</td><td>704.00 KB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>model</td><td>modeldev</td><td>D:\Sources\MSSQL16.MSSQLSERVER\MSSQL\DATA\model.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>2.88 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>model</td><td>modellog</td><td>D:\Sources\MSSQL16.MSSQLSERVER\MSSQL\DATA\modellog.ldf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>1.05 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>msdb</td><td>MSDBData</td><td>D:\Sources\MSSQL16.MSSQLSERVER\MSSQL\DATA\MSDBData.mdf</td><td>ONLINE</td><td>Unlimited</td><td>10</td><td>1.69 MB</td><td>16.88 MB</td><td>16.63 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>msdb</td><td>MSDBLog</td><td>D:\Sources\MSSQL16.MSSQLSERVER\MSSQL\DATA\MSDBLog.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>10</td><td>1.78 MB</td><td>17.81 MB</td><td>1.39 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2010</td><td>StackOverflow2010</td><td>D:\Data\StackOverflow2010.mdf</td><td>ONLINE</td><td>Unlimited</td><td>262144</td><td>256.00 MB</td><td>8.61 GB</td><td>8.37 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2010</td><td>StackOverflow2010_log</td><td>D:\Logs\StackOverflow2010_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>262144</td><td>256.00 MB</td><td>255.88 MB</td><td>5.85 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StorageDemo</td><td>StorageDemo</td><td>D:\Data\StorageDemo.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>5.00 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StorageDemo</td><td>StorageDemo_log</td><td>D:\Logs\StorageDemo_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>736.00 KB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>PageLab</td><td>PageLab</td><td>D:\Data\PageLab.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>4.31 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>PageLab</td><td>PageLab_log</td><td>D:\Logs\PageLab_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>1.09 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>StackOverflow2013_1</td><td>D:\Data\StackOverflow2013_1.mdf</td><td>ONLINE</td><td>Unlimited</td><td>524288</td><td>512.00 MB</td><td>21.20 GB</td><td>12.12 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>StackOverflow2013_log</td><td>D:\Logs\StackOverflow2013_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>524288</td><td>512.00 MB</td><td>3.24 GB</td><td>53.83 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>StackOverflow2013_2</td><td>D:\Data\StackOverflow2013_2.ndf</td><td>ONLINE</td><td>Unlimited</td><td>524288</td><td>512.00 MB</td><td>21.20 GB</td><td>12.12 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>StackOverflow2013_3</td><td>D:\Data\StackOverflow2013_3.ndf</td><td>ONLINE</td><td>Unlimited</td><td>524288</td><td>512.00 MB</td><td>21.20 GB</td><td>12.12 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>StackOverflow2013</td><td>StackOverflow2013_4</td><td>D:\Data\StackOverflow2013_4.ndf</td><td>ONLINE</td><td>Unlimited</td><td>524288</td><td>512.00 MB</td><td>21.20 GB</td><td>12.12 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>Tools</td><td>tools</td><td>D:\Data\tools.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>72.00 MB</td><td>7.38 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>Tools</td><td>tools_log</td><td>D:\Logs\tools_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>72.00 MB</td><td>44.30 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DemoFrag</td><td>DemoFrag</td><td>D:\Data\DemoFrag.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>1.20 GB</td><td>1.17 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DemoFrag</td><td>DemoFrag_log</td><td>D:\Logs\DemoFrag_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>6.20 GB</td><td>23.30 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Maintenance</td><td>DBA_Maintenance</td><td>D:\Data\DBA_Maintenance.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>5.31 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Maintenance</td><td>DBA_Maintenance_log</td><td>D:\Logs\DBA_Maintenance_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>696.00 KB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>LockCacheDemo</td><td>LockCacheDemo</td><td>D:\Data\LockCacheDemo.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>1.88 GB</td><td>1.88 GB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>LockCacheDemo</td><td>LockCacheDemo_log</td><td>D:\Logs\LockCacheDemo_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>72.00 MB</td><td>2.91 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Tools</td><td>DBA_Tools</td><td>D:\Data\DBA_Tools.mdf</td><td>ONLINE</td><td>Unlimited</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>5.19 MB</td></tr>
+<tr><td>SQL02</td><td>SQL02</td><td>DBA_Tools</td><td>DBA_Tools_log</td><td>D:\Logs\DBA_Tools_log.ldf</td><td>ONLINE</td><td>2.00 TB</td><td>65536</td><td>64.00 MB</td><td>8.00 MB</td><td>520.00 KB</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="DatabaseBackupHistory">
+<div class="check-head">
+<h2>Last backups</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">4 rows</span><span class="badge">1.3 s</span></div>
+</div>
+<p class="description">Latest backup of each type, for each database.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sql Instance</th><th scope="col">Database</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Duration</th><th scope="col">Type</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>master</td><td>2026-05-08 16:05:01</td><td>2026-05-08 16:05:01</td><td>00:00:00</td><td>Full</td></tr>
+<tr><td>SQL02</td><td>model</td><td>2026-05-08 16:05:01</td><td>2026-05-08 16:05:01</td><td>00:00:00</td><td>Full</td></tr>
+<tr><td>SQL02</td><td>msdb</td><td>2026-05-08 16:05:01</td><td>2026-05-08 16:05:01</td><td>00:00:00</td><td>Full</td></tr>
+<tr><td>SQL02</td><td>StackOverflow2010</td><td>2026-05-08 16:05:01</td><td>2026-05-08 16:05:01</td><td>00:00:00</td><td>Full</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-fail" id="TempDBConfig">
+<div class="check-head">
+<h2>TempDB configuration</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">6 rows</span><span class="badge">0.4 s</span><span class="badge badge-fail">1 flagged</span></div>
+</div>
+<p class="description">TempDB compared with the best practices tested by dbatools.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sql Instance</th><th scope="col">Rule</th><th scope="col">Recommended</th><th scope="col">Current Setting</th><th scope="col">Is Best Practice</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>TF 1118 Enabled</td><td>False</td><td>False</td><td><span class="pill pill-pass">True</span></td><td>SQL Server 2016 and above has this functionality enabled by default.</td></tr>
+<tr><td>SQL02</td><td>File Count</td><td>4</td><td>4</td><td><span class="pill pill-pass">True</span></td><td>Microsoft recommends that the number of tempdb data files is equal to the number of logical cores up to 8.</td></tr>
+<tr><td>SQL02</td><td>File Growth in Percent</td><td>False</td><td>False</td><td><span class="pill pill-pass">True</span></td><td>Set file growth to explicit values, not by percent.</td></tr>
+<tr><td>SQL02</td><td>File Location</td><td>False</td><td>False</td><td><span class="pill pill-pass">True</span></td><td>Do not place your tempdb files on C:\.</td></tr>
+<tr><td>SQL02</td><td>File MaxSize Set</td><td>False</td><td>False</td><td><span class="pill pill-pass">True</span></td><td>Consider setting your tempdb files to unlimited growth.</td></tr>
+<tr><td>SQL02</td><td>Data File Size Equal</td><td>True</td><td>False</td><td><span class="pill pill-fail">False</span></td><td>Consider creating equally sized data files.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-pass" id="LastDBCC">
+<div class="check-head">
+<h2>Last DBCC CHECKDB</h2>
+<div class="badges"><span class="badge">Databases</span><span class="badge">12 rows</span><span class="badge">0.5 s</span></div>
+</div>
+<p class="description">Date of the last successful DBCC CHECKDB of each database.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sql Instance</th><th scope="col">Database</th><th scope="col">Last Good Check Db</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><td>SQL02</td><td>master</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>model</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>msdb</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>StackOverflow2010</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>StorageDemo</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>PageLab</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>StackOverflow2013</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>Tools</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>DemoFrag</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>DBA_Maintenance</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>LockCacheDemo</td><td>Never</td><td>CheckDB should be performed</td></tr>
+<tr><td>SQL02</td><td>DBA_Tools</td><td>Never</td><td>CheckDB should be performed</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="check check-muted" id="not-run">
+<div class="check-head"><h2>Not run</h2></div>
+<ul class="not-run">
+<li><strong>Listener state</strong> <span>no listener to check</span></li>
+<li><strong>Availability group replicas</strong> <span>disabled in the configuration</span></li>
+<li><strong>Availability group databases</strong> <span>disabled in the configuration</span></li>
+</ul>
+</section>
+<footer>Generated by SQLServerHealthcheck 2.0.0 &#183; 2026-12-11 21:21:13</footer>
+</main>
+</body>
+</html>

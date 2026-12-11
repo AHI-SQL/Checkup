@@ -1,0 +1,35 @@
+{
+    "Targets": {
+        "Computers": [ "SQL01", "SQL02" ],
+        "SqlInstances": [ "SQL01", "SQL02" ],
+        "Listeners": [ "AG1-LISTENER.contoso.local" ]
+    },
+    "Report": {
+        "Title": "SQL Server Health Check",
+        "OutputDirectory": "Reports",
+        "Formats": [ "Html" ],
+        "DiskSizeUnit": "GB",
+        "RetentionDays": 30
+    },
+    "Log": {
+        "Directory": "Logs",
+        "RetentionDays": 30
+    },
+    "Sql": {
+        "TrustServerCertificate": true
+    },
+    "Email": {
+        "Enabled": false,
+        "SmtpServer": "smtp.contoso.local",
+        "Port": 25,
+        "UseSsl": false,
+        "From": "healthcheck@contoso.local",
+        "To": [ "dba-team@contoso.local" ],
+        "Subject": "SQL Server Health Check",
+        "CredentialFile": ""
+    },
+    "Checks": {
+        "AvailabilityGroupHealth": false,
+        "DatabaseStateInAvailabilityGroup": false
+    }
+}

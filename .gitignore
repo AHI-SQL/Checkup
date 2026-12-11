@@ -1,0 +1,5 @@
+# Local configuration and run output
+/config.json
+/Reports/
+/Logs/
+*.cred.xml
